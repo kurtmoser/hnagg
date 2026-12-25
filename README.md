@@ -53,6 +53,22 @@ docker compose build --no-cache
 docker compose up -d --force-recreate backend
 ```
 
+## Database backup
+
+```sh
+make backup-db                              # writes backups/hnagg-YYYYMMDDTHHMMSSZ.sql.gz (UTC date and time)
+make backup-db BACKUP_DIR=/path/to/backups  # write somewhere else
+```
+
+This is a full backup (schema and data) as gzipped plain SQL, which `gunzip` can unpack on any machine. A leftover `.partial` file means that backup failed. Copy backups off the server. The `images/` and `favicons/` directories are not included.
+
+To restore into an **empty** database, then apply any newer migrations:
+
+```sh
+gunzip -c backups/<file>.sql.gz | docker compose exec -T postgres sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 --single-transaction'
+docker compose exec backend npm run migration:run
+```
+
 ## CLI commands
 
 Run inside the backend container:

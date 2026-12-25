@@ -4,3 +4,4 @@ images/*
 !images/.gitkeep
 favicons/*
 !favicons/.gitkeep
+/backups/
